@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='36' font-weight='800' text-anchor='middle' fill='%23fff'%3ET%3C/text%3E%3C/svg%3E">
+<meta name="description" content="TURVO is a privacy-by-design smart noise and crowd control dashboard for classrooms, libraries, and event halls.">
+<title>TURVO – Noise &amp; Crowd Control</title>
+<style>
+:root{color-scheme:dark;--bg:#070d1f;--card:#0e1731;--card2:#131f42;--line:#22325f;--tx:#e6ecff;--mut:#8b9acb;--cy:#22d3ee;--bl:#3b82f6;--pu:#8b5cf6;--gr:#22c55e;--rd:#ef4444;--am:#f59e0b}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:radial-gradient(1200px 600px at 20% -10%,#14235a55,transparent),var(--bg);color:var(--tx);font-family:Inter,system-ui,"Segoe UI",Arial,sans-serif;font-size:14px}
+header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#0a1230cc}
+.logo{display:flex;gap:10px;align-items:center}.logo b{font-size:22px;letter-spacing:2px}
+.mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--bl),var(--pu));display:grid;place-items:center;font-weight:800}
+.sub{color:var(--mut);font-size:11px}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid var(--line);background:var(--card2);color:var(--mut)}
+.pill.g{color:var(--gr);border-color:#166534;background:#052e16}.pill.r{color:#fecaca;border-color:#991b1b;background:#450a0a}.pill.a{color:#fde68a;border-color:#92400e;background:#451a03}
+.roles{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;color:var(--tx)}
+button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.role,.chip,.btn{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;transition:.15s}
+.role:hover:not(:disabled),.chip:hover:not(:disabled),.btn:hover:not(:disabled){border-color:var(--bl)}
+.role.on,.chip.on{background:linear-gradient(135deg,#93c5fd,var(--cy));color:#1e3a8a;font-weight:700;border-color:transparent}
+.btn.pri{background:linear-gradient(135deg,var(--bl),var(--pu));border:0;font-weight:700}
+.btn.ok{background:#14532d;border-color:#166534}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 18px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--mut);padding:8px 14px;border-radius:8px;white-space:nowrap}
+nav button:hover{color:var(--tx);background:#131f4280}
+nav button.on{background:var(--card2);color:var(--tx);border-color:var(--bl)}
+nav .badge{background:var(--rd);border-radius:99px;font-size:10px;padding:1px 6px;margin-left:4px;color:#fff}
+main{padding:18px;max-width:1200px;margin:auto}
+.view{display:none}.view.on{display:block}
+.banner{border:1px solid #166534;background:#052e16;border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.banner.bad{border-color:#991b1b;background:#3b0a0a}
+.banner.info{border-color:#1e40af;background:#0f1f4b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card.zcard{display:flex;flex-direction:column}
+.card.zcard .btn{margin-top:auto}
+.card.over{border-color:var(--rd);box-shadow:0 0 18px #ef444440}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.big{font-size:34px;font-weight:800;line-height:1}.big small{font-size:12px;color:var(--mut);font-weight:500}
+.bar{height:7px;background:#0a1230;border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--pu));transition:.5s}
+.bar.hi i{background:linear-gradient(90deg,var(--am),var(--rd))}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.kv div{background:#0a1230;border-radius:9px;padding:7px 9px}.kv span{display:block;color:var(--mut);font-size:10px;text-transform:uppercase}.kv b{font-size:16px}
+h2{margin:0 0 4px;font-size:20px}h3{margin:0 0 8px;font-size:15px}p.m{color:var(--mut);margin:2px 0 12px;font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:14px;align-items:start}@media(max-width:820px){.two{grid-template-columns:1fr}}
+.unit{text-align:center}
+.dial{width:150px;height:150px;border-radius:50%;margin:10px auto;border:4px solid var(--bl);background:radial-gradient(circle,#fff 0 40%,#dbe7ff 41%);display:grid;place-items:center;color:#1e40af;font-weight:800;box-shadow:0 0 24px #3b82f680;position:relative}
+.dial:after{content:"";position:absolute;width:6px;height:58px;background:#1e40af;border-radius:4px;left:50%;top:10px;transform-origin:50% 61px;transform:translateX(-50%) rotate(var(--rot,0deg));z-index:1;transition:transform .08s linear}
+.dial #dv{position:relative;z-index:2;background:#fff;border:2px solid #93c5fd;border-radius:99px;padding:4px 9px;font-size:14px;line-height:1;box-shadow:0 2px 8px rgba(30,64,175,.25)}
+.led-row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0;font-size:12px}
+.led{display:inline-block;width:14px;height:14px;border-radius:50%;background:#333;margin-right:5px;vertical-align:middle;border:1px solid #475569;transition:background .2s,box-shadow .2s}
+.led.ok{background:var(--gr);border-color:#86efac;box-shadow:0 0 10px var(--gr)}
+.led.alert{background:var(--rd);border-color:#fca5a5;box-shadow:0 0 10px var(--rd)}
+input[type=range]{width:100%;accent-color:var(--cy)}
+select,input[type=text]{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--mut);font-size:11px;text-transform:uppercase}
+.wrap{overflow-x:auto}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.steps span{background:#0a1230;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:11px}.steps span.d{border-color:var(--gr);color:var(--gr)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+.chart-box{margin-top:14px}
+.chart-box canvas{display:block;width:100%;height:210px;background:#0a1230;border:1px solid var(--line);border-radius:10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.roomwrap{max-width:440px;margin:0 auto}
+.ralert{border:1px solid #166534;background:#052e16;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:13px;line-height:1.4;transition:.3s}
+.ralert.w{border-color:#92400e;background:#451a03}
+.ralert.r{border-color:#991b1b;background:#3b0a0a;animation:blink 1s infinite}
+@keyframes blink{50%{box-shadow:0 0 16px #ef444480}}
+.rboard,.rdoor{font-size:10px;letter-spacing:2px;color:var(--mut);background:#0a1230;border:1px solid var(--line);padding:5px 8px}
+.rboard{text-align:center;border-radius:8px 8px 0 0}
+.rdoor{text-align:right;border-radius:0 0 8px 8px;letter-spacing:1px}
+.rgrid{position:relative;aspect-ratio:1/1;width:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;background:var(--line);border-left:3px solid #3b4f8f;border-right:3px solid #3b4f8f;overflow:hidden}
+.q{position:relative;padding:8px;display:flex;flex-direction:column;justify-content:space-between;transition:background .5s,box-shadow .3s;overflow:hidden;background:var(--card)}
+.q.w{box-shadow:inset 0 0 0 2px var(--am)}
+.q.r{box-shadow:inset 0 0 0 3px var(--rd),inset 0 0 30px #ef444480}
+.ql{font-size:10px;color:var(--mut);position:relative;z-index:6}
+.qb{position:relative;z-index:6}
+.qv{font-size:20px;font-weight:800;line-height:1.1}.qv small{font-size:10px;color:var(--mut);font-weight:500}
+.qs{font-size:10px;color:var(--mut);line-height:1.35}
+.desks{position:absolute;inset:20% 18% 38% 18%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:10%;opacity:.28}
+.desks i{background:#8b9acb;border-radius:3px}
+.src{position:absolute;width:0;height:0;z-index:4;opacity:0;pointer-events:none;transition:opacity .4s}
+.src.anim{transition:left .8s,top .8s,opacity .4s}
+.src.on{opacity:1}
+.src b{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--rd);border:2px solid #fff;box-shadow:0 0 12px var(--rd)}
+.src i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:2px solid var(--rd);animation:rip 1.6s infinite}
+.src i:nth-child(2){animation-delay:.8s}
+.src.w b{background:var(--am);box-shadow:0 0 12px var(--am)}.src.w i{border-color:var(--am)}
+@keyframes rip{0%{transform:scale(1);opacity:.9}100%{transform:scale(6);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+ .ralert.r,.src i{animation:none}
+ .dial:after,.bar i,.q,.src,.src.anim,.led{transition:none}
+}
+</style></head><body>
+<header>
+ <div class="logo"><div class="mark" aria-hidden="true">T</div><div><b>TURVO</b> <span class="pill">NOISE · CROWD · CONTROL</span><div class="sub">Smart Noise &amp; Crowd Alert System — Privacy by Design (No Audio Stored)</div></div></div>
+ <div class="roles" id="roles" role="group" aria-label="Role selector"></div>
+ <div><span class="pill g">● IoT Simulator: ACTIVE</span> <span class="pill" id="stn">6 Stations Active</span></div>
+</header>
+<nav id="nav" role="tablist" aria-label="Main sections"></nav>
+<main>
+
+<section class="view on" id="v0" role="tabpanel" aria-label="Live Dashboard">
+ <div id="banner"></div>
+ <div class="row" style="margin-bottom:10px"><div><h2>Live Dashboard</h2><p class="m">One TURVO unit per classroom or hall. Updates every 2 seconds.</p></div>
+ <div><select id="filter" aria-label="Filter zones"><option value="all">All Zones</option><option value="over">Over Limit</option><option value="ok">Normal</option></select></div></div>
+ <div class="grid" id="cards"></div>
+</section>
+
+<section class="view" id="v1" role="tabpanel" aria-label="Zone Detail and Hardware">
+ <p class="sub" style="margin:0">ZONE TELEMETRY &amp; INVESTIGATION</p>
+ <div class="row"><div><h2 id="zt">Class 3B</h2><p class="m" id="zs"></p></div><span id="zb"></span></div>
+ <div id="detnote"></div>
+ <div class="chips" id="chips" role="group" aria-label="Select zone"></div>
+ <div class="two">
+  <div class="card"><h3>Classroom Noise Map</h3><p class="m">Top-down view of the classroom (board at the top). Each corner has a microphone. If a corner stays above the noise limit for longer than the time limit, it turns red and the source is pinned on the map.</p><div class="card" style="background:#0a1230;margin-bottom:12px"><div class="row"><label for="tlim"><b>Talking time limit</b></label><b><span id="tl">3</span> s</b></div><input type="range" id="tlim" min="1" max="10" value="3"></div><div class="roomwrap"><div id="ralert" class="ralert" role="status" aria-live="polite"></div><div class="rboard">▬ BOARD · FRONT OF CLASS ▬</div><div class="rgrid" id="rgrid"></div><div class="rdoor">🚪 DOOR · BACK OF CLASS</div></div>
+   <div id="clnote" class="sub" style="margin-top:12px"></div></div>
+  <div class="card unit"><h3>TURVO Pocket Unit Simulator</h3><p class="m">Turn the knob to set detection radius (0–90 m).</p>
+   <div class="dial" id="dial"><span id="dv">45 m</span></div>
+   <label for="rad" class="sub" style="display:block;margin-bottom:4px">Detection radius</label>
+   <input type="range" id="rad" min="0" max="90" value="45">
+   <div class="led-row">
+    <span><span class="led g" id="lg"></span>Noise <span class="sub" id="lgs">(OK)</span></span>
+    <span><span class="led r" id="lr"></span>Crowd <span class="sub" id="lrs">(OK)</span></span>
+   </div>
+   <div class="sub">USB Type-C charging · no screen · key-ring loop</div>
+   <div class="kv"><div><span>Noise now</span><b id="un">--</b></div><div><span>Crowd now</span><b id="uc">--</b></div></div>
+   <div class="sub" id="radnote" style="margin-top:6px">Active scanning radius: 45 m</div></div>
+ </div>
+ <div class="card chart-box">
+  <div class="row"><h3>Noise &amp; Crowd Trend (Last 2 Minutes)</h3><span class="sub" id="chmeta">Sampling every 2 s</span></div>
+  <canvas id="cv" width="900" height="210" aria-label="Live noise and crowd level chart"></canvas>
+  <div class="legend">
+   <span><i style="background:#22d3ee"></i>Noise (dB)</span>
+   <span><i style="background:rgba(139,92,246,.7)"></i>Crowd index (scaled)</span>
+   <span><i style="background:#ef4444;height:3px;border-radius:1px"></i>Trigger limit (dB)</span>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="v2" role="tabpanel" aria-label="Alerts and Escalation">
+ <h2>Alerts &amp; Escalation</h2><p class="m">When noise stays above the limit, TURVO escalates automatically.</p>
+ <div id="alnote"></div>
+ <div id="alerts"></div>
+</section>
+
+<section class="view" id="v3" role="tabpanel" aria-label="Zone Settings">
+ <h2>Zone Settings</h2><p class="m">Adjust limits and who gets notified (Telegram &amp; Email).</p>
+ <div id="setnote"></div>
+ <div class="grid" id="settings"></div>
+ <div class="card" style="margin-top:14px"><h3>Alert Recipients</h3>
+  <div class="chips" id="rec"></div></div>
+</section>
+
+<section class="view" id="v4" role="tabpanel" aria-label="History and Reports">
+ <h2>History &amp; Reports</h2><p class="m">Compliance and incident log across all zones.</p>
+ <div class="stats">
+  <div class="card"><span class="sub">ALERTS TODAY</span><div class="big" id="s1">0</div></div>
+  <div class="card"><span class="sub">AVG QUIET SPOT FINDING TIME</span><div class="big">42 <small>sec</small></div></div>
+  <div class="card"><span class="sub">COMPLIANCE</span><div class="big" id="s3">--%</div></div>
+  <div class="card"><span class="sub">PRIVACY</span><div class="big">0 <small>audio files stored</small></div></div></div>
+ <div class="card wrap"><table><thead><tr><th>Time</th><th>Zone</th><th>Peak</th><th>Limit</th><th>Status</th></tr></thead><tbody id="hist"></tbody></table></div>
+ <div class="row" style="margin-top:12px;justify-content:flex-start">
+  <button type="button" class="btn pri" id="exp">Export CSV report</button>
+  <span class="sub" id="expnote"></span>
+ </div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+var Z=[
+ {n:"Class 3B",loc:"Block A · Floor 3",lim:56,base:61,type:"General"},
+ {n:"Library F2",loc:"Block B · Floor 2",lim:54,base:55,type:"Silent"},
+ {n:"Class 3A",loc:"Block A · Floor 3",lim:56,base:36,type:"General"},
+ {n:"Class 3C",loc:"Block A · Floor 3",lim:56,base:44,type:"General"},
+ {n:"Club Hall",loc:"Block C · Floor 1",lim:80,base:72,type:"Event"},
+ {n:"Corridor",loc:"Block A · Floor 1",lim:65,base:52,type:"Public"}
+];
+var ZONE_TYPES=["General","Silent","Event","Public","Construction"];
+Z.forEach(function(z,i){
+ z.db=z.base;
+ z.cr=20+i*9;
+ z.h=[];
+ z.on=true;
+ for(var k=0;k<60;k++){
+  var sd=Math.max(25,Math.min(110,z.base+Math.sin(k/4+i)*3+Math.random()*3));
+  var sc=Math.max(5,Math.min(98,z.cr+Math.sin(k/6)*5));
+  z.h.push([sd,sc]);
+ }
+});
+
+var tabs=["1. Live Dashboard","2. Zone Detail & Hardware","3. Alerts & Escalation","4. Zone Settings","5. History & Reports"];
+var roleN=["Pocket Unit","Admin","Authority","Viewer"];
+var role=2,cur=0,sel=0,log=[],ack={},was={},since={},lastClusterTick=Date.now(),srcVisible=false;
+var rec={"Principal's Office":true,"Floor Supervisor":true,"Campus Security":true,"Event Organizer":false,"Library Head":true};
+var QN=[["Cluster A","Front-left corner"],["Cluster B","Front-right corner"],["Cluster C","Back-left corner"],["Cluster D","Back-right corner"]];
+var QP=[[25,21],[75,21],[25,71],[75,71]];
+
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]})}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
+function fmt(d){return d.toTimeString().slice(0,5)}
+function fmtSec(d){return d.toTimeString().slice(0,8)}
+function unitId(i){return "TV-"+("0"+(i+1)).slice(-2)}
+function over(z){return z.db>z.lim}
+function isViewer(){return role===3}
+function activeRec(){return Object.keys(rec).filter(function(k){return rec[k]})}
+function safeReplaceHash(h){try{history.replaceState(null,"",h)}catch(e){}}
+
+function drawRoles(){
+ $("roles").innerHTML=roleN.map(function(r,i){
+  return '<button type="button" class="role'+(i===role?" on":"")+'" data-i="'+i+'" aria-pressed="'+(i===role?"true":"false")+'">'+esc(r)+'</button>';
+ }).join("");
+}
+drawRoles();
+
+$("roles").onclick=function(e){
+ var b=e.target.closest("button");
+ if(!b||b.dataset.i==null)return;
+ role=+b.dataset.i;
+ drawRoles();
+ if(role===0){show(1);return}
+ render();
+};
+
+function drawNav(){
+ var n=Z.filter(over).length;
+ $("nav").innerHTML=tabs.map(function(t,i){
+  return '<button type="button" role="tab" aria-selected="'+(i===cur?"true":"false")+'" class="'+(i===cur?"on":"")+'" data-i="'+i+'">'+esc(t)+(i===2&&n?'<span class="badge">'+n+'</span>':"")+'</button>';
+ }).join("");
+ $("stn").textContent=Z.filter(function(z){return z.on}).length+" Stations Active";
+}
+
+$("nav").onclick=function(e){
+ var b=e.target.closest("button");
+ if(!b||b.dataset.i==null)return;
+ show(+b.dataset.i);
+};
+
+function show(i){
+ if(isNaN(i)||i<0||i>=tabs.length)i=0;
+ cur=i;
+ for(var k=0;k<tabs.length;k++)$("v"+k).classList.toggle("on",k===i);
+ safeReplaceHash("#tab"+(i+1));
+ render();
+}
+
+function cvals(z,i,now){
+ var t=(now||Date.now())/7000;
+ return QN.map(function(n,k){
+  return clamp(z.db+Math.sin(t+k*1.7+i*2.3)*6-2,20,120);
+ });
+}
+
+function srcTxt(i,now){
+ var v=cvals(Z[i],i,now),m=Math.max.apply(null,v),k=v.indexOf(m);
+ return QN[k][1].toUpperCase()+" ("+QN[k][0]+") · "+m.toFixed(1)+" dB";
+}
+
+function updateAllClusterTimers(now){
+ if(now-lastClusterTick>3000){since={}}
+ lastClusterTick=now;
+ Z.forEach(function(z,zi){
+  var v=cvals(z,zi,now);
+  v.forEach(function(d,k){
+   var key=zi+"-"+k;
+   if(d>z.lim){if(!since[key])since[key]=now}
+   else delete since[key];
+  });
+ });
+}
+
+function buildRoom(){
+ var h="";
+ for(var k=0;k<4;k++){
+  h+='<div class="q" id="q'+k+'"><div class="desks"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ql">'+esc(QN[k][0])+' · '+esc(QN[k][1])+'</div><div class="qb"><div class="qv" id="qv'+k+'">--</div><div class="qs" id="qs'+k+'"></div></div></div>';
+ }
+ h+='<div class="src" id="src"><i></i><i></i><b></b></div>';
+ $("rgrid").innerHTML=h;
+}
+buildRoom();
+
+function syncZoneAlertState(now){
+ var ts=fmtSec(now||new Date());
+ Z.forEach(function(z){
+  var o=over(z);
+  if(o&&!was[z.n]){
+   log.push([ts,z.n,z.db,z.lim,1]);
+  }else if(o&&was[z.n]){
+   for(var k=log.length-1;k>=0;k--){
+    if(log[k][1]===z.n&&log[k][4]===1){
+     if(z.db>log[k][2])log[k][2]=z.db;
+     break;
+    }
+   }
+  }else if(!o&&was[z.n]){
+   for(var m=log.length-1;m>=0;m--){
+    if(log[m][1]===z.n&&log[m][4]===1){log[m][4]=0;break}
+   }
+   delete ack[z.n];
+  }
+  was[z.n]=o;
+ });
+}
+
+function cards(){
+ var f=$("filter").value,now=Date.now();
+ var html=Z.map(function(z,i){
+  var o=over(z);
+  if((f==="over"&&!o)||(f==="ok"&&o))return"";
+  var cr=Math.round(z.cr);
+  return '<div class="card zcard'+(o?" over":"")+'"><div class="row"><div><b>'+esc(z.n)+'</b><div class="sub">'+esc(z.loc)+'</div></div><span class="pill '+(o?"r":"g")+'">'+(o?"OVER LIMIT":"NORMAL")+'</span></div>'
+   +'<div class="row" style="margin-top:10px"><div class="big" style="color:'+(o?"#fca5a5":"#67e8f9")+'">'+z.db.toFixed(1)+' <small>dB</small></div><div style="text-align:right"><span class="sub">Trigger limit</span><br><b>'+z.lim+' dB</b></div></div>'
+   +(o?'<div class="sub" style="margin-top:8px;color:#fca5a5">📍 Source: '+esc(srcTxt(i,now))+'</div>':"")
+   +'<div class="sub" style="margin-top:8px">Crowd density '+cr+'%</div><div class="bar'+(cr>60?" hi":"")+'"><i style="width:'+cr+'%"></i></div>'
+   +'<div class="kv"><div><span>Zone type</span><b>'+esc(z.type)+'</b></div><div><span>Unit</span><b>'+unitId(i)+'</b></div></div>'
+   +'<button type="button" class="btn" style="width:100%" data-s="'+i+'">Inspect →</button></div>';
+ }).join("");
+ $("cards").innerHTML=html||'<div class="card">No zones match the selected filter.</div>';
+}
+
+$("cards").onclick=function(e){
+ var b=e.target.closest("button");
+ if(!b||b.dataset.s==null)return;
+ var idx=+b.dataset.s;
+ if(idx>=0&&idx<Z.length){sel=idx;show(1)}
+};
+$("filter").onchange=cards;
+
+function banner(){
+ var normal=Z.filter(function(z){return !over(z)});
+ var uncrowded=normal.filter(function(z){return z.cr<=60});
+ var q=(uncrowded.length?uncrowded:normal).slice().sort(function(a,b){return a.db-b.db})[0];
+ var ov=Z.filter(over);
+ var h=ov.length
+  ?'<div class="banner bad"><span>🔴 <b>'+ov.length+(ov.length===1?" zone":" zones")+' over the noise limit:</b> '+ov.map(function(z){return esc(z.n)}).join(", ")+'</span><button type="button" class="btn" data-act="alerts">View alerts</button></div>'
+  :'<div class="banner"><span>🟢 All zones within limits.</span></div>';
+ if(q){
+  h+='<div class="banner"><span>🤫 <b>Quietest spot right now:</b> '+esc(q.n)+' ('+esc(q.loc)+') — '+q.db.toFixed(1)+' dB, crowd '+Math.round(q.cr)+'%</span><button type="button" class="btn ok" data-act="zone" data-idx="'+Z.indexOf(q)+'">Go there</button></div>';
+ }
+ $("banner").innerHTML=h;
+}
+
+$("banner").onclick=function(e){
+ var b=e.target.closest("button");
+ if(!b)return;
+ if(b.dataset.act==="alerts")show(2);
+ else if(b.dataset.act==="zone"&&b.dataset.idx!=null){
+  var idx=+b.dataset.idx;
+  if(idx>=0&&idx<Z.length){sel=idx;show(1)}
+ }
+};
+
+function detail(){
+ var z=Z[sel],o=over(z),hiCrowd=z.cr>60,ro=isViewer();
+ $("detnote").innerHTML=ro?'<div class="banner info" style="margin-top:8px"><span>👁️ <b>Viewer mode:</b> Read-only access. Controls are disabled; switch to Admin or Authority to adjust limits.</span></div>':"";
+ $("tlim").disabled=ro;
+ $("rad").disabled=ro;
+ $("zt").textContent=z.n;
+ $("zs").textContent=z.loc+" · "+z.type+" ("+z.lim+" dB limit)";
+ $("zb").innerHTML='<span class="pill '+(o?"r":"g")+'">'+(o?"OVER LIMIT (ALERT ACTIVE)":"WITHIN LIMIT")+'</span>';
+ $("chips").innerHTML=Z.map(function(x,i){
+  return '<button type="button" class="chip'+(i===sel?" on":"")+'" data-i="'+i+'" aria-pressed="'+(i===sel?"true":"false")+'">'+esc(x.n)+'</button>';
+ }).join("");
+ $("un").textContent=z.db.toFixed(1)+" dB";
+ $("uc").textContent=Math.round(z.cr)+"%";
+ $("lg").className="led "+(o?"alert":"ok");
+ $("lgs").textContent=o?"(ALERT)":"(OK)";
+ $("lr").className="led "+(hiCrowd?"alert":"ok");
+ $("lrs").textContent=hiCrowd?"(HIGH)":"(OK)";
+ clusters(z);
+ chart(z);
+}
+
+$("chips").onclick=function(e){
+ var b=e.target.closest("button");
+ if(!b||b.dataset.i==null)return;
+ var idx=+b.dataset.i;
+ if(idx>=0&&idx<Z.length){
+  sel=idx;
+  srcVisible=false;
+  detail();
+ }
+};
+
+function updateDial(){
+ var v=+$("rad").value;
+ $("dv").textContent=v+" m";
+ $("dial").style.setProperty("--rot",(v/90*270-135)+"deg");
+ $("radnote").textContent=v===0?"Detection paused (0 m radius)":"Active scanning radius: "+v+" m";
+}
+$("rad").oninput=updateDial;
+
+function clusters(z){
+ var now=Date.now(),lim=+$("tlim").value,v=cvals(z,sel,now);
+ var pw=v.map(function(d){return Math.pow(10,d/10)});
+ var sum=pw.reduce(function(a,b){return a+b},0)||1;
+ var red=[],warn=[];
+ v.forEach(function(d,k){
+  var key=sel+"-"+k,loud=d>z.lim,el=0;
+  if(loud){
+   if(!since[key])since[key]=now;
+   el=Math.max(0,(now-since[key])/1000);
+  }else delete since[key];
+  var r=loud&&el>=lim,w=loud&&!r,heat=clamp((d-(z.lim-14))/18,0,1),q=$("q"+k);
+  if(r)red.push(k);else if(w)warn.push(k);
+  q.className="q"+(r?" r":(w?" w":""));
+  q.style.background="hsla("+Math.round(190-190*heat)+",80%,50%,"+(.10+.32*heat).toFixed(2)+")";
+  $("qv"+k).innerHTML=d.toFixed(1)+" <small>dB</small>";
+  $("qv"+k).style.color=r?"#fca5a5":(w?"#fcd34d":"#67e8f9");
+  $("qs"+k).innerHTML=(r?'<b style="color:#fca5a5">TIME LIMIT EXCEEDED</b>':(w?'<b style="color:#fcd34d">Talking '+el.toFixed(1)+" / "+lim+" s</b>":'<b style="color:#86efac">Quiet</b>'))+"<br>"+Math.round(pw[k]/sum*100)+"% of room noise · "+(loud?"above":"below")+" "+z.lim+" dB limit";
+ });
+ var pool=red.length?red:warn,al=$("ralert"),sr=$("src");
+ if(pool.length){
+  var tk=pool.reduce(function(a,b){return v[b]>v[a]?b:a}),mp=v[tk],x=0,y=0,ws=0;
+  var wt=pool.map(function(k){var w=Math.pow(10,3*(v[k]-mp)/10);ws+=w;return w});
+  pool.forEach(function(k,j){x+=wt[j]/ws*QP[k][0];y+=wt[j]/ws*QP[k][1]});
+  if(!srcVisible){sr.classList.remove("anim")}
+  sr.style.left=x.toFixed(1)+"%";
+  sr.style.top=y.toFixed(1)+"%";
+  sr.className="src on"+(red.length?"":" w")+(srcVisible?" anim":"");
+  srcVisible=true;
+  var others=pool.filter(function(k){return k!==tk}).map(function(k){return esc(QN[k][1])}).join(", ");
+  var elapsed=since[sel+"-"+tk]?Math.max(0,(now-since[sel+"-"+tk])/1000):0;
+  al.className="ralert "+(red.length?"r":"w");
+  al.innerHTML=(red.length?"🔴 <b>ALERT · Noise coming from the "+esc(QN[tk][1].toUpperCase())+"</b>":"🟡 <b>Possible noise from the "+esc(QN[tk][1])+"</b>")+" ("+esc(QN[tk][0])+") · "+mp.toFixed(1)+" dB"+(others?'<br><span class="sub">Also loud: '+others+"</span>":"")+(red.length?"":'<br><span class="sub">Talking '+elapsed.toFixed(1)+" / "+lim+" s — alert if it continues</span>");
+ }else{
+  srcVisible=false;
+  sr.className="src";
+  al.className="ralert";
+  al.innerHTML="🟢 <b>No noise source detected</b> · all four corners are below the "+z.lim+" dB limit";
+ }
+ var note=red.length
+  ?red.length+(red.length===1?" corner has":" corners have")+" been talking for more than "+lim+" seconds. Alert raised for "+z.n+"."
+  :"No corner has exceeded the "+lim+" second talking limit.";
+ $("clnote").textContent=note+" Direction is estimated by comparing the four corner microphones.";
+}
+
+function chart(z){
+ var c=$("cv");
+ if(!c||!c.getContext)return;
+ var rect=c.getBoundingClientRect();
+ var dpr=window.devicePixelRatio||1;
+ var W=Math.max(280,Math.round(rect.width||c.width||760));
+ var H=210;
+ if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){
+  c.width=Math.round(W*dpr);
+  c.height=Math.round(H*dpr);
+ }
+ var x=c.getContext("2d");
+ x.setTransform(dpr,0,0,dpr,0,0);
+ x.clearRect(0,0,W,H);
+
+ var lo=20,hi=100,padL=34,padR=14,padT=14,padB=22;
+ var pw=W-padL-padR,ph=H-padT-padB;
+ var n=Math.max(2,z.h.length);
+ function Y(v){return padT+ph-(clamp(v,lo,hi)-lo)/(hi-lo)*ph}
+ function X(i){return padL+i/(n-1)*pw}
+
+ x.strokeStyle="#22325f";
+ x.fillStyle="#8b9acb";
+ x.lineWidth=1;
+ x.font="11px system-ui,sans-serif";
+ x.textAlign="right";
+ x.textBaseline="middle";
+ for(var v=20;v<=100;v+=20){
+  var y=Y(v);
+  x.beginPath();x.moveTo(padL,y);x.lineTo(W-padR,y);x.stroke();
+  x.fillText(v,padL-6,y);
+ }
+
+ function area(k,col,sc){
+  x.beginPath();
+  x.moveTo(X(0),padT+ph);
+  z.h.forEach(function(p,i){x.lineTo(X(i),Y(k?p[1]*sc+20:p[0]))});
+  x.lineTo(X(z.h.length-1),padT+ph);
+  x.closePath();
+  x.fillStyle=col;
+  x.fill();
+ }
+ area(1,"rgba(139,92,246,.38)",0.8);
+ area(0,"rgba(34,211,238,.28)");
+
+ x.beginPath();
+ z.h.forEach(function(p,i){
+  if(i)x.lineTo(X(i),Y(p[0]));
+  else x.moveTo(X(i),Y(p[0]));
+ });
+ x.strokeStyle="#22d3ee";
+ x.lineWidth=2;
+ x.stroke();
+
+ var ly=Y(z.lim);
+ x.save();
+ x.setLineDash([6,5]);
+ x.strokeStyle="#ef4444";
+ x.lineWidth=1.5;
+ x.beginPath();x.moveTo(padL,ly);x.lineTo(W-padR,ly);x.stroke();
+ x.restore();
+ var trigTxt="Trigger "+z.lim+" dB";
+ x.font="600 11px system-ui,sans-serif";
+ x.textAlign="right";
+ var tw=x.measureText(trigTxt).width+10;
+ var ty=ly<padT+18?ly+5:ly-21;
+ x.fillStyle="rgba(10,18,48,0.88)";
+ x.fillRect(W-padR-tw,ty,tw,16);
+ x.fillStyle="#fca5a5";
+ x.textBaseline="middle";
+ x.fillText(trigTxt,W-padR-5,ty+8);
+
+ x.fillStyle="#8b9acb";
+ x.textBaseline="bottom";
+ var t=Date.now();
+ [0,Math.floor((n-1)/4),Math.floor((n-1)/2),Math.floor((n-1)*3/4),n-1].forEach(function(i,idx){
+  x.textAlign=idx===0?"left":(idx===4?"right":"center");
+  x.fillText(fmtSec(new Date(t-(n-1-i)*2000)),X(i),H-4);
+ });
+ $("chmeta").textContent=z.n+" · current "+z.db.toFixed(1)+" dB · limit "+z.lim+" dB · 2 s intervals";
+}
+
+function alerts(){
+ var ov=Z.filter(over),now=Date.now(),ar=activeRec(),ro=isViewer();
+ $("alnote").innerHTML=(ro?'<div class="banner info"><span>👁️ <b>Viewer mode:</b> Read-only access. Switch to Admin or Authority to acknowledge alerts.</span></div>':"")
+  +'<p class="sub" style="margin:0 0 12px">Active recipients: '+(ar.length?ar.map(esc).join(", "):"None selected (enable in Zone Settings)")+'</p>';
+ $("alerts").innerHTML=ov.length?ov.map(function(z){
+  var i=Z.indexOf(z),a=ack[z.n];
+  var step1Done=ar.indexOf("Floor Supervisor")!==-1||ar.length>0;
+  return '<div class="card over" style="margin-bottom:12px"><div class="row"><div><b>'+esc(z.n)+'</b> <span class="pill r">'+z.db.toFixed(1)+' dB &gt; '+z.lim+' dB</span><div class="sub">'+esc(z.loc)+' · crowd '+Math.round(z.cr)+'%</div><div class="sub" style="color:#fca5a5;margin-top:4px">📍 Noise source: <b>'+esc(srcTxt(i,now))+'</b></div></div>'
+   +(a?'<span class="pill g">Acknowledged</span>':'<button type="button" class="btn pri" data-a="'+esc(z.n)+'"'+(ro?" disabled":"")+'>Acknowledge</button>')+'</div>'
+   +'<div class="steps"><span class="'+(step1Done?"d":"")+'">Step 1 · Notify floor supervisor</span><span class="'+(a?"d":"")+'">Step 2 · Notify Principal / Authority</span><span>Step 3 · Campus security dispatch</span><span>Step 4 · Logged for review</span></div></div>';
+ }).join(""):'<div class="card">✅ No active alerts. All zones are within their limits.</div>';
+}
+
+$("alerts").onclick=function(e){
+ if(isViewer())return;
+ var b=e.target.closest("button");
+ if(!b||b.dataset.a==null)return;
+ ack[b.dataset.a]=1;
+ alerts();
+};
+
+function settings(){
+ var ro=isViewer();
+ $("setnote").innerHTML=ro?'<div class="banner info"><span>👁️ <b>Viewer mode:</b> Read-only access. Switch to Admin or Authority to modify zone limits or recipients.</span></div>':"";
+ $("settings").innerHTML=Z.map(function(z,i){
+  return '<div class="card"><b>'+esc(z.n)+'</b><div class="sub">'+esc(z.loc)+'</div>'
+   +'<p class="m" style="margin-top:10px"><label for="slim-'+i+'">Noise limit: <b id="slimval-'+i+'">'+z.lim+'</b> dB (range 40–90)</label></p>'
+   +'<input id="slim-'+i+'" type="range" min="40" max="90" value="'+z.lim+'" data-i="'+i+'"'+(ro?" disabled":"")+'>'
+   +'<p class="m" style="margin-top:10px"><label for="stype-'+i+'">Zone type</label></p>'
+   +'<select id="stype-'+i+'" data-t="'+i+'"'+(ro?" disabled":"")+'>'+ZONE_TYPES.map(function(t){return '<option'+(t===z.type?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select></div>';
+ }).join("");
+ $("rec").innerHTML=Object.keys(rec).map(function(k){
+  return '<button type="button" class="chip'+(rec[k]?" on":"")+'" data-k="'+esc(k)+'" aria-pressed="'+(rec[k]?"true":"false")+'"'+(ro?" disabled":"")+'>'+esc(k)+'</button>';
+ }).join("");
+}
+
+$("settings").oninput=function(e){
+ if(isViewer())return;
+ var i=e.target.dataset.i;
+ if(i!=null){
+  Z[+i].lim=+e.target.value;
+  $("slimval-"+i).textContent=e.target.value;
+  syncZoneAlertState();
+  drawNav();
+ }
+};
+
+$("settings").onchange=function(e){
+ if(isViewer())return;
+ var i=e.target.dataset.t;
+ if(i!=null)Z[+i].type=e.target.value;
+};
+
+$("rec").onclick=function(e){
+ if(isViewer())return;
+ var b=e.target.closest("button");
+ if(!b||b.dataset.k==null)return;
+ var k=b.dataset.k;
+ if(Object.prototype.hasOwnProperty.call(rec,k)){
+  rec[k]=!rec[k];
+  b.classList.toggle("on",rec[k]);
+  b.setAttribute("aria-pressed",rec[k]?"true":"false");
+ }
+};
+
+function calcCompliance(){
+ var total=0,ok=0;
+ Z.forEach(function(z){
+  z.h.forEach(function(p){
+   total++;
+   if(p[0]<=z.lim)ok++;
+  });
+ });
+ return total?ok/total*100:100;
+}
+
+function hist(){
+ $("hist").innerHTML=log.slice(-12).reverse().map(function(r){
+  return "<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td><td>"+r[2].toFixed(1)+" dB</td><td>"+r[3]+' dB</td><td><span class="pill '+(r[4]?"a":"g")+'">'+(r[4]?"Escalated":"Resolved")+"</span></td></tr>";
+ }).join("")||'<tr><td colspan="5">No incidents yet.</td></tr>';
+ $("s1").textContent=log.length;
+ $("s3").textContent=calcCompliance().toFixed(1)+"%";
+}
+
+function csvCell(v){
+ var s=String(v);
+ if(/^[=+\-@\t\r]/.test(s))s="'"+s;
+ if(/[",\n\r]/.test(s))s='"'+s.replace(/"/g,'""')+'"';
+ return s;
+}
+
+$("exp").onclick=function(){
+ var rows=["Time,Zone,Peak dB,Limit dB,Status"];
+ log.forEach(function(r){
+  rows.push([csvCell(r[0]),csvCell(r[1]),csvCell(r[2].toFixed(1)),csvCell(r[3]),csvCell(r[4]?"Escalated":"Resolved")].join(","));
+ });
+ var csv=rows.join("\r\n");
+ var a=document.createElement("a");
+ var url=null;
+ try{
+  var blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  url=URL.createObjectURL(blob);
+  a.href=url;
+ }catch(e){
+  a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv);
+ }
+ a.download="turvo-report.csv";
+ document.body.appendChild(a);
+ a.click();
+ document.body.removeChild(a);
+ if(url)setTimeout(function(){URL.revokeObjectURL(url)},1000);
+ $("expnote").textContent="Exported "+log.length+(log.length===1?" incident":" incidents")+" to turvo-report.csv";
+};
+
+function render(){
+ drawNav();
+ if(cur===0){banner();cards()}
+ else if(cur===1)detail();
+ else if(cur===2)alerts();
+ else if(cur===3)settings();
+ else if(cur===4)hist();
+}
+
+$("tlim").oninput=function(){
+ $("tl").textContent=this.value;
+ if(cur===1)clusters(Z[sel]);
+};
+
+window.addEventListener("hashchange",function(){
+ var m=location.hash.match(/^#tab([1-5])$/);
+ if(m)show(+m[1]-1);
+});
+
+window.addEventListener("resize",function(){
+ if(cur===1)chart(Z[sel]);
+});
+
+// Seed initial state so Alerts, History, and Live Dashboard match on frame 1.
+syncZoneAlertState();
+updateAllClusterTimers(Date.now());
+updateDial();
+
+setInterval(function(){
+ Z.forEach(function(z,i){
+  var tgt=z.base+Math.sin(Date.now()/9000+i)*5;
+  z.db=clamp(z.db+(tgt-z.db)*.4+(Math.random()-.5)*3,25,110);
+  z.cr=clamp(z.cr+(Math.random()-.5)*5,5,98);
+  z.h.shift();
+  z.h.push([z.db,z.cr]);
+ });
+ syncZoneAlertState();
+ if(cur===3)drawNav();
+ else render();
+},2000);
+
+setInterval(function(){
+ updateAllClusterTimers(Date.now());
+ if(cur===1)clusters(Z[sel]);
+},500);
+
+var initMatch=location.hash.match(/^#tab([1-5])$/);
+show(initMatch?+initMatch[1]-1:0);
+})();
+</script></body></html>
